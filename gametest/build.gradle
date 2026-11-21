@@ -23,6 +23,7 @@ dependencies {
     implementation 'dev.kizuna.meridian.technique:server'
     implementation 'dev.kizuna.meridian.technique:shared'
     implementation 'dev.kizuna.meridian:fabric'
+    compileOnly files(rootProject.project(':fabric').tasks.named('jar'))
     // 拳师职守的用例放在 Threatening 的 Fabric 包里，读它的包内入口看身体和当前施放；运行时由完整装配提供。
     compileOnly('dev.kizuna.meridian.humanoid:fabric') { transitive = false }
     compileOnly('dev.kizuna.meridian.humanoid:server') { transitive = false }

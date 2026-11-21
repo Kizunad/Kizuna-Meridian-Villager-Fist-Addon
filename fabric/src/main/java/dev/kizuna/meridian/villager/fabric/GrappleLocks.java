@@ -22,7 +22,7 @@ public final class GrappleLocks {
     /** 倒地还能爬：移速只剩 0.2。 */
     static final double DOWN_MOVEMENT = 0.2;
     private static final double HELD_MOVEMENT = 0;
-    private static final long FOREVER = Long.MAX_VALUE;
+    private static final long NO_DOWN = Long.MIN_VALUE;
     private static final Identifier HELD_SPEED = VillagerFistFabric.id("held");
     private static final Identifier DOWN_SPEED = VillagerFistFabric.id("downed");
     private static final Map<UUID, BodilessLock> bodiless = new HashMap<>();
@@ -34,7 +34,14 @@ public final class GrappleLocks {
     static void hold(LivingEntity target, long millis) {
         // 被擒：先写功法库僵直；写不进去说明没有宿主，改由本仓锁住，期限由放手决定。
         if (!stagger(target, new Stagger(millis, HELD_MOVEMENT, StaggerKind.HOLD)) && target instanceof Mob mob) {
-            lockBodiless(mob, new BodilessLock(StaggerKind.HOLD, FOREVER));
+            BodilessLock current = bodiless.get(mob.getUUID());
+            BodilessLock held;
+            if (current == null) {
+                held = BodilessLock.holding();
+            } else {
+                held = current.withHold();
+            }
+            lockBodiless(mob, held);
         }
     }
 
@@ -42,15 +49,27 @@ public final class GrappleLocks {
         // 放手：功法库只撤被擒这一种并发剩余 0；本仓锁的同样撤掉。
         TechniqueFabric.service().releaseStagger(target.getUUID(), StaggerKind.HOLD);
         BodilessLock lock = bodiless.get(target.getUUID());
-        if (lock != null && lock.kind() == StaggerKind.HOLD && target instanceof Mob mob) {
-            unlockBodiless(mob);
+        if (lock != null && lock.hasHold() && target instanceof Mob mob) {
+            long now = mob.level().getServer().getTickCount();
+            if (lock.hasDown() && lock.downUntilTick() > now) {
+                lockBodiless(mob, lock.released());
+            } else {
+                unlockBodiless(mob);
+            }
         }
     }
 
     static void down(LivingEntity target, long millis, long untilTick) {
         // 倒地：有宿主的照功法库僵直走，移速 ×0.2 由功法库执行；没有宿主的本仓锁到 untilTick。
         if (!stagger(target, new Stagger(millis, DOWN_MOVEMENT, StaggerKind.DOWN)) && target instanceof Mob mob) {
-            lockBodiless(mob, new BodilessLock(StaggerKind.DOWN, untilTick));
+            BodilessLock current = bodiless.get(mob.getUUID());
+            BodilessLock down;
+            if (current == null) {
+                down = BodilessLock.down(untilTick);
+            } else {
+                down = current.downed(untilTick);
+            }
+            lockBodiless(mob, down);
         }
     }
 
@@ -63,18 +82,29 @@ public final class GrappleLocks {
     /** 这个实体是不是被本仓锁成了倒地（没有功法宿主的原版生物被摔倒）；登记给 Threatening，生人的大脑据此认「对方倒地」。 */
     public static boolean downedBodiless(LivingEntity target) {
         BodilessLock lock = bodiless.get(target.getUUID());
-        return lock != null && lock.kind() == StaggerKind.DOWN;
+        return lock != null && lock.hasDown() && !lock.hasHold();
     }
 
     static void expire(long nowTick) {
-        // 倒地到点起来；被擒没有期限，只随放手解除。
-        bodiless.entrySet().removeIf(entry -> {
-            boolean expired = entry.getValue().untilTick() <= nowTick;
-            if (expired && ServerEntities.living(entry.getKey()) instanceof Mob mob) {
+        // 倒地时限在被擒期间照常流逝；被擒本身没有期限，只随放手解除。
+        var locks = bodiless.entrySet().iterator();
+        while (locks.hasNext()) {
+            var entry = locks.next();
+            BodilessLock lock = entry.getValue();
+            if (lock.hasHold()) {
+                if (lock.hasDown() && lock.downUntilTick() <= nowTick) {
+                    entry.setValue(BodilessLock.holding());
+                }
+                continue;
+            }
+            if (lock.downUntilTick() > nowTick) {
+                continue;
+            }
+            if (ServerEntities.living(entry.getKey()) instanceof Mob mob) {
                 removeSpeed(mob);
             }
-            return expired;
-        });
+            locks.remove();
+        }
     }
 
     static void clear() {
@@ -98,7 +128,7 @@ public final class GrappleLocks {
         if (speed == null) {
             return;
         }
-        if (lock.kind() == StaggerKind.HOLD) {
+        if (lock.hasHold()) {
             speed.addTransientModifier(slow(HELD_SPEED, HELD_MOVEMENT));
         } else {
             speed.addTransientModifier(slow(DOWN_SPEED, DOWN_MOVEMENT));
@@ -125,7 +155,46 @@ public final class GrappleLocks {
         return new AttributeModifier(id, remaining - 1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
     }
 
-    /** 本仓锁的一种状态和到期 tick；被擒不到期。 */
-    private record BodilessLock(StaggerKind kind, long untilTick) {
+    /** 无宿主生物可以同时处于擒住和倒地时限内。 */
+    private record BodilessLock(BodilessState state, long downUntilTick) {
+        private static BodilessLock holding() {
+            return new BodilessLock(BodilessState.HELD, NO_DOWN);
+        }
+
+        private static BodilessLock down(long untilTick) {
+            return new BodilessLock(BodilessState.DOWN, untilTick);
+        }
+
+        private boolean hasHold() {
+            return state == BodilessState.HELD || state == BodilessState.HELD_DOWN;
+        }
+
+        private boolean hasDown() {
+            return state == BodilessState.DOWN || state == BodilessState.HELD_DOWN;
+        }
+
+        private BodilessLock withHold() {
+            if (hasDown()) {
+                return new BodilessLock(BodilessState.HELD_DOWN, downUntilTick);
+            }
+            return holding();
+        }
+
+        private BodilessLock released() {
+            return down(downUntilTick);
+        }
+
+        private BodilessLock downed(long untilTick) {
+            if (hasHold()) {
+                return new BodilessLock(BodilessState.HELD_DOWN, untilTick);
+            }
+            return down(untilTick);
+        }
+    }
+
+    private enum BodilessState {
+        HELD,
+        DOWN,
+        HELD_DOWN
     }
 }
