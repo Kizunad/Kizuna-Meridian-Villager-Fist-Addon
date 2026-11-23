@@ -11,6 +11,7 @@
       "dev.kizuna.meridian.human.fabric.VillagerFistAimGameTest",
       "dev.kizuna.meridian.human.fabric.FistMasterGameTest",
       "dev.kizuna.meridian.human.fabric.VillagerFistThrowGameTest",
+      "dev.kizuna.meridian.human.fabric.GoldStatueThrowGameTest",
       "dev.kizuna.meridian.villager.fabric.GrappleLockGameTest",
       "dev.kizuna.meridian.human.fabric.VillagerFistHoldGameTest",
       "dev.kizuna.meridian.human.fabric.VillagerFistInnerGameTest",

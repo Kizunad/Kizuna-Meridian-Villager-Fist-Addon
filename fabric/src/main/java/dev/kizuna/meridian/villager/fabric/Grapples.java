@@ -117,8 +117,15 @@ public final class Grapples {
         // 只摔这个施放者正擒着的（缠腕接背摔不松手）；没擒住就什么也不做。擒的僵直到抛这一刻正好用完，
         // 空中这段重新锁上，落地时放开。
         Hold hold = holds.remove(caster.getUUID());
-        LivingEntity target = hold == null ? null : ServerEntities.living(hold.target());
+        if (hold == null) {
+            return;
+        }
+        LivingEntity target = ServerEntities.living(hold.target());
         if (target == null || target.level() != caster.level()) {
+            return;
+        }
+        if (!Throwables.throwable(target)) {
+            GrappleLocks.releaseHold(target);
             return;
         }
         Throw toss = intent.getThrow().getThrow();
@@ -183,7 +190,7 @@ public final class Grapples {
         LivingEntity target = ServerEntities.living(hold.target());
         boolean present = caster != null && target != null && caster.isAlive() && target.isAlive()
                 && caster.level() == target.level();
-        if (now > hold.untilTick() || !present) {
+        if (now > hold.untilTick() || !present || !Throwables.throwable(target)) {
             if (target != null) {
                 GrappleLocks.releaseHold(target);
             }
