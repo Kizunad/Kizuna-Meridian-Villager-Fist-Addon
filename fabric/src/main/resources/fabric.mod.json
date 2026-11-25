@@ -3,7 +3,13 @@
   "id": "meridian_villager",
   "version": "${version}",
   "name": "Kizuna's Meridian Villager Fist Addon",
-  "description": "袖手拳：村民拳法、木人桩与拳师职业",
+  "contact": {
+    "homepage": "https://github.com/Kizunad/Kizuna-Meridian-Villager-Fist-Addon",
+    "sources": "https://github.com/Kizunad/Kizuna-Meridian-Villager-Fist-Addon",
+    "issues": "https://github.com/Kizunad/Kizuna-Meridian-Villager-Fist-Addon/issues"
+  },
+  "icon": "assets/meridian_villager/icon.png",
+  "description": "Learn the villagers’ Sleeved Fist style and practice on a wooden dummy.\n跟村中拳师学习袖手拳，在木人桩上练习拳法。",
   "authors": [
     "Kizunad"
   ],
