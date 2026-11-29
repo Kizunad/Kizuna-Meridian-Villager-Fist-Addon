@@ -61,7 +61,7 @@ public final class VillagerFistThrowGameTest {
     private static final double WALLED_LANDING_DISTANCE = 1;
     private static final double GOLEM_DISTANCE = 1.8;
     private static final double POSITION_TOLERANCE = 0.2;
-    private static final double BASE_DAMAGE = 3;
+    private static final double BASE_DAMAGE = 4;
     private static final double LEAN_MULTIPLIER = 0.4;
     private static final double BOTH_ARMS_MULTIPLIER = 1.2;
     /** 书级空手伤害乘一靠倍率和双手系数。 */

@@ -11,7 +11,7 @@ books {
   arm_rules {
     ignore_held_items: true
     require_grounded: false
-    base_damage { value: 3 unit: DAMAGE_POINT }
+    base_damage { value: 4 unit: DAMAGE_POINT }
   }
 }
 

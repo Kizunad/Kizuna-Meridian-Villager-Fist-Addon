@@ -92,7 +92,7 @@ public final class VillagerFistCatalogTest {
     private static final double DRILL_WATTS = 45;
     private static final double DRILL_SEGMENT_SECONDS = 6;
     private static final double TOLERANCE = 1e-9;
-    private static final double BASE_DAMAGE = 3;
+    private static final double BASE_DAMAGE = 4;
 
     /** 一式打人的表：起手、收势、冷却、出拳时刻、出拳手、伤害类型、倍率、击退方式。 */
     private record Strike(long warmupMillis, long recoveryMillis, long cooldownMillis, long strikeMillis,
