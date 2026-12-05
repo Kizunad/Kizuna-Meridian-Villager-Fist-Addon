@@ -16,6 +16,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.network.chat.Component;
@@ -47,6 +48,7 @@ public final class Grapples {
     static void register() {
         // 处理器只认本仓的处理器 ID；每 tick 推进拉人、飞行、一靠和倒地到期。
         ServerLifecycleEvents.SERVER_STOPPED.register(stopped -> clear());
+        ServerEntityEvents.ENTITY_UNLOAD.register((entity, level) -> GrappleLocks.forget(entity));
         ServerTickEvents.END_SERVER_TICK.register(Grapples::tick);
         TechniqueFabric.EFFECT_HANDLER.register(Grapples::handle);
         TechniqueFabric.CAST_ENDED.register(Grapples::release);
@@ -134,7 +136,7 @@ public final class Grapples {
                 base * toss.getMultiplier().getValue());
         Vec3 end = GrappleMotion.landing(caster, target, toss.getLandingDistance().getValue());
         double apex = caster.getY() + caster.getBbHeight() + toss.getApexHeight().getValue();
-        GrappleMotion.Arc arc = new GrappleMotion.Arc(target.position(), end, caster.position(), apex);
+        GrappleMotion.Arc arc = GrappleMotion.throwArc(target, target.position(), end, caster.position(), apex);
         long now = now(caster);
         Landing landing = new Landing(toss.getDownMillis(), toss.getDownImmunityMillis());
         flights.put(target.getUUID(), new Flight(caster.getUUID(), arc, now,
@@ -233,6 +235,23 @@ public final class Grapples {
     private static boolean ours(String processorId) {
         // 处理器 ID 精确匹配。
         return PROCESSOR_ID.equals(processorId);
+    }
+
+    static boolean heldByOther(UUID targetUuid, UUID casterUuid) {
+        // 别的施放者正擒着，或者正被抛在空中：这一下不能再擒，免得两边各锁一份、先放手的把另一边的锁一起解掉。
+        return flights.containsKey(targetUuid)
+                || holds.entrySet().stream().anyMatch(entry -> !entry.getKey().equals(casterUuid)
+                        && entry.getValue().target().equals(targetUuid));
+    }
+
+    static void hold(UUID casterUuid, String castId, UUID targetUuid, double distance, long untilTick) {
+        // 测试入口：不经施放直接记一笔「谁擒着谁」，锁照擒的路径不加。
+        holds.put(casterUuid, new Hold(castId, targetUuid, distance, untilTick));
+    }
+
+    static void letGo(UUID casterUuid) {
+        // 测试入口：撤掉上面记下的那一笔。
+        holds.remove(casterUuid);
     }
 
     private static long now(LivingEntity entity) {

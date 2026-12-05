@@ -13,6 +13,13 @@ final class GrappleMotion {
     /** 二次贝塞尔中间项的系数。 */
     private static final double BEZIER_MIDDLE = 2;
     private static final double LANDING_STEP = 1;
+    private static final double HALF = 0.5;
+    /** 落点扫描的最小步长，身宽极小的目标也不至于步长为零。 */
+    private static final double MIN_LANDING_STEP = 0.05;
+    /** 弧线躲天花板时最高点每次往下压的距离。 */
+    private static final double APEX_STEP = 0.25;
+    /** 查弧线净空时沿弧线取的段数。 */
+    private static final int ARC_SAMPLES = 24;
 
     private GrappleMotion() {
         // 纯计算加一次瞬移。
@@ -25,20 +32,43 @@ final class GrappleMotion {
     }
 
     static Vec3 landing(LivingEntity caster, LivingEntity target, double distance) {
-        // 从施放者脚下朝身后一格一格找，被方块挡住就停在挡住之前的最后一格；第一格就挡住则落在脚边。
+        // 从施放者脚下朝身后一小步一小步扫过去，被方块挡住就停在挡住之前的最后一处；第一步就挡住则落在脚边。
+        // 步长不超过目标半个身宽，前后两步的碰撞箱首尾相接，栅栏、玻璃板这类薄方块漏不过去。
         Vec3 back = horizontalForward(caster).scale(-1);
+        double step = Mth.clamp(target.getBbWidth() * HALF, MIN_LANDING_STEP, LANDING_STEP);
         Vec3 last = caster.position();
-        double step = LANDING_STEP;
-        while (step <= distance) {
-            Vec3 candidate = caster.position().add(back.scale(step));
+        for (double travelled = step; travelled < distance; travelled += step) {
+            Vec3 candidate = caster.position().add(back.scale(travelled));
             if (!fits(target, candidate)) {
                 return last;
             }
             last = candidate;
-            step += LANDING_STEP;
         }
         Vec3 full = caster.position().add(back.scale(distance));
         return fits(target, full) ? full : last;
+    }
+
+    static Arc throwArc(LivingEntity target, Vec3 start, Vec3 end, Vec3 over, double apexY) {
+        // 过头弧线：头顶有天花板时把最高点一档一档往下压，直到整条弧线的碰撞箱都不和方块重叠；
+        // 压到两端较高的那一端还不行，就贴着两端走最低的那条，不再往方块里抛。
+        double lowest = Math.max(start.y, end.y);
+        for (double apex = apexY; apex > lowest; apex -= APEX_STEP) {
+            Arc arc = new Arc(start, end, over, apex);
+            if (clear(target, arc)) {
+                return arc;
+            }
+        }
+        return new Arc(start, end, over, lowest);
+    }
+
+    private static boolean clear(LivingEntity target, Arc arc) {
+        // 沿弧线取点，每点放下目标的碰撞箱查方块。
+        for (int i = 0; i <= ARC_SAMPLES; i++) {
+            if (!fits(target, arc(arc, (double) i / ARC_SAMPLES))) {
+                return false;
+            }
+        }
+        return true;
     }
 
     static Vec3 arc(Arc arc, double progress) {

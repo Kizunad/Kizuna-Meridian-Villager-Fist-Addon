@@ -8,6 +8,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
@@ -105,6 +106,12 @@ public final class GrappleLocks {
             }
             locks.remove();
         }
+    }
+
+    static void forget(Entity entity) {
+        // 实体离开世界（区块卸载、discard、死亡移除）：本仓的锁随之撤掉。放手那头之后找不到它，
+        // 锁不撤的话同一 UUID 读回来大脑一直停着；移速修正是临时的，不存档，不用另外撤。
+        bodiless.remove(entity.getUUID());
     }
 
     static void clear() {
