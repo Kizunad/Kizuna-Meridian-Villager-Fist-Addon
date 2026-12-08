@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "meridian_villager:fist_rear_torso",
+    "meridian_villager:fist_uppercut",
+    "meridian_villager:inch_power",
+    "meridian_villager:throw",
+    "meridian_villager:joint_lock"
+  ]
+}
