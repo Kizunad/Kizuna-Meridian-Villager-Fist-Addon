@@ -1,0 +1,195 @@
+{
+  "title": "technique.meridian_villager.dummy_drill",
+  "camera": {
+    "yaw": 22,
+    "pitch": 12,
+    "zoom": 1.3,
+    "focus": [
+      2.8,
+      1.6,
+      1.5
+    ]
+  },
+  "blocks": [
+    {
+      "at": [
+        1,
+        0,
+        0
+      ],
+      "state": "minecraft:smooth_stone"
+    },
+    {
+      "at": [
+        1,
+        0,
+        1
+      ],
+      "state": "minecraft:smooth_stone"
+    },
+    {
+      "at": [
+        1,
+        0,
+        2
+      ],
+      "state": "minecraft:smooth_stone"
+    },
+    {
+      "at": [
+        2,
+        0,
+        0
+      ],
+      "state": "minecraft:smooth_stone"
+    },
+    {
+      "at": [
+        2,
+        0,
+        1
+      ],
+      "state": "minecraft:smooth_stone"
+    },
+    {
+      "at": [
+        2,
+        0,
+        2
+      ],
+      "state": "minecraft:smooth_stone"
+    },
+    {
+      "at": [
+        3,
+        0,
+        0
+      ],
+      "state": "minecraft:smooth_stone"
+    },
+    {
+      "at": [
+        3,
+        0,
+        1
+      ],
+      "state": "minecraft:smooth_stone"
+    },
+    {
+      "at": [
+        3,
+        0,
+        2
+      ],
+      "state": "minecraft:smooth_stone"
+    },
+    {
+      "at": [
+        4,
+        0,
+        0
+      ],
+      "state": "minecraft:smooth_stone"
+    },
+    {
+      "at": [
+        4,
+        0,
+        1
+      ],
+      "state": "minecraft:smooth_stone"
+    },
+    {
+      "at": [
+        4,
+        0,
+        2
+      ],
+      "state": "minecraft:smooth_stone"
+    },
+    {
+      "at": [
+        4,
+        1,
+        1
+      ],
+      "state": "minecraft:hay_block"
+    },
+    {
+      "at": [
+        4,
+        2,
+        1
+      ],
+      "state": "minecraft:hay_block"
+    }
+  ],
+  "actors": [
+    {
+      "id": "hero",
+      "type": "player",
+      "at": [
+        2.5,
+        1,
+        1.5
+      ],
+      "yaw": -90
+    }
+  ],
+  "steps": [
+    {
+      "text": "demo.meridian_villager.dummy_drill.stance",
+      "ticks": 30,
+      "actions": [
+        {
+          "do": "key",
+          "key": "key.meridian_combat.stance",
+          "label": "key.meridian_combat.stance",
+          "press_at": 0.5
+        },
+        {
+          "do": "pose",
+          "actor": "hero",
+          "driver": "player_animation",
+          "animation": "villager_dummy_drill",
+          "progress": [
+            0,
+            0
+          ],
+          "from": 0.5
+        }
+      ]
+    },
+    {
+      "text": "demo.meridian_villager.dummy_drill.press",
+      "ticks": 126,
+      "actions": [
+        {
+          "do": "key",
+          "key": "$technique_key",
+          "label": "$technique_slot",
+          "press_at": 0.079
+        },
+        {
+          "do": "pose",
+          "actor": "hero",
+          "driver": "player_animation",
+          "animation": "villager_dummy_drill",
+          "progress": [
+            0,
+            0.156
+          ],
+          "from": 0.079,
+          "to": 0.873
+        }
+      ],
+      "detail": "demo.meridian_villager.dummy_drill.press.detail"
+    },
+    {
+      "text": "demo.meridian_villager.dummy_drill.note",
+      "detail": "demo.meridian_villager.dummy_drill.note.detail",
+      "ticks": 50,
+      "actions": []
+    }
+  ]
+}
