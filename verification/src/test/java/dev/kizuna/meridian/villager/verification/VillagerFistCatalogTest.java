@@ -9,7 +9,6 @@ import dev.kizuna.meridian.technique.protocol.pb.TechniqueMessages.LegKnockbackK
 import dev.kizuna.meridian.technique.protocol.pb.TechniqueMessages.LimbStrike;
 import dev.kizuna.meridian.technique.protocol.pb.TechniqueMessages.ModuleKind;
 import dev.kizuna.meridian.technique.protocol.pb.TechniqueMessages.Numb;
-import dev.kizuna.meridian.technique.protocol.pb.TechniqueMessages.ScrollDrop;
 import dev.kizuna.meridian.technique.protocol.pb.TechniqueMessages.TechniqueDefinition;
 import dev.kizuna.meridian.technique.protocol.pb.TechniqueMessages.TechniqueEffect;
 import dev.kizuna.meridian.technique.protocol.pb.TechniqueMessages.TechniqueSlot;
@@ -76,7 +75,6 @@ public final class VillagerFistCatalogTest {
     private static final double THROW_MULTIPLIER = 2;
     private static final double LEAN_MULTIPLIER = 0.4;
     private static final double LEAN_PUSH = 1;
-    private static final double SCROLL_CHANCE = 0.25;
     private static final int ARM_MUSCLES = 6;
     private static final int LEG_MUSCLES = 6;
     private static final double FIGHT_MOVEMENT = 0.4;
@@ -107,7 +105,7 @@ public final class VillagerFistCatalogTest {
 
     @Test
     public void catalogRegistersOneBookWithTheOuterVolume() throws IOException {
-        // 一书两卷。上卷：三式打人加打木桩，没有前置卷，生成卷轴并由村民掉落。
+        // 一书两卷。上卷：三式打人加打木桩，没有前置卷，生成卷轴；不掉落，拳师卖。
         TechniqueRegistry registry = VillagerFistContent.registry();
         assertEquals(1, registry.books().size());
         assertEquals(BOOK, registry.books().getFirst().getId());
@@ -117,14 +115,14 @@ public final class VillagerFistCatalogTest {
         assertEquals(OUTER_TECHNIQUES, outer.getTechniquesList().stream().map(reference -> reference.getId()).toList());
         assertTrue(outer.getPrerequisiteVolumeIdsList().isEmpty());
         assertFalse("上卷要有卷轴", outer.hasScrollItem() && !outer.getScrollItem());
-        var drop = ScrollDrop.newBuilder().setEntityType("minecraft:villager").setChance(SCROLL_CHANCE).build();
-        assertEquals(List.of(drop), outer.getScrollDropsList());
+        // 不再由村民掉落（12-04，走查 4M）：上卷在拳师那里买，不靠杀村民。
+        assertTrue("上卷不该再写掉落", outer.getScrollDropsList().isEmpty());
         assertEquals(OUTER_TECHNIQUES.size() + INNER_TECHNIQUES.size(), registry.definitions().size());
     }
 
     @Test
     public void innerVolumeNeedsTheOuterAndItsScrollNeverDrops() throws IOException {
-        // 中卷：寸劲、缠腕，前置上卷。有卷轴物品（创造模式拿），但只在武馆传，所以谁也不掉落。
+        // 中卷：寸劲、缠腕，前置上卷。有卷轴物品，只在武馆传（拳师熟手的交易），所以谁也不掉落。
         TechniqueRegistry registry = VillagerFistContent.registry();
         var inner = registry.findVolume(INNER).orElseThrow();
         assertEquals(BOOK, inner.getBookId());

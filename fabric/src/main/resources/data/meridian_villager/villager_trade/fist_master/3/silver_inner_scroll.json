@@ -1,0 +1,12 @@
+{
+  "gives": {
+    "id": "meridian_villager:inner_scroll"
+  },
+  "max_uses": 1.0,
+  "reputation_discount": 0.05,
+  "wants": {
+    "id": "meridian_currency:silver_fragment",
+    "count": 3.0
+  },
+  "xp": 10.0
+}

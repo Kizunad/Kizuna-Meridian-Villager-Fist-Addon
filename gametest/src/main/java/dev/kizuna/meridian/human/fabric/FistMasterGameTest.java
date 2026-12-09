@@ -34,6 +34,7 @@ public final class FistMasterGameTest {
             Registries.POINT_OF_INTEREST_TYPE, Identifier.parse("meridian_villager:fist_master"));
     private static final Identifier WOODEN_DUMMY = Identifier.parse("meridian_villager:wooden_dummy");
     private static final String ANIMATION = "villager_dummy_drill";
+    private static final String GESTURE = "kizuna_players_animation_mobs.gesture.";
     /** 桩在结构一头，村民从另一头走过去认领。 */
     private static final BlockPos POST = new BlockPos(CENTER, HEIGHT, CENTER + 2);
     private static final BlockPos VILLAGER = new BlockPos(CENTER, HEIGHT, CENTER - 2);
@@ -70,6 +71,42 @@ public final class FistMasterGameTest {
             context.assertTrue(drilling, "上班时间拳师没有循环打桩动作" + whereabouts(context, villager)
                     + FistMasterDutyGameTest.engagement(villager) + FistMasterDutyGameTest.trail(villager));
         });
+    }
+
+    @GameTest(maxTicks = 100)
+    public void noviceFistMasterSellsTheOuterScrollForCopper(GameTestHelper context) {
+        // 走查 4M（12-04）：新人开局只有铜钱，上卷在拳师新手那一级就买得到；熟手（三级）才传中卷，收碎银。
+        floor(context);
+        sells(context, 1, "meridian_villager:outer_scroll", "meridian_currency:copper_cash", 60);
+        sells(context, 3, "meridian_villager:inner_scroll", "meridian_currency:silver_fragment", 3);
+        context.succeed();
+    }
+
+    private static void sells(GameTestHelper context, int level, String scroll, String price, int count) {
+        Villager master = context.spawn(EntityTypes.VILLAGER, VILLAGER);
+        master.setNoAi(true /* noAi */);
+        var profession = context.getLevel().registryAccess().lookupOrThrow(Registries.VILLAGER_PROFESSION)
+                .getOrThrow(FIST_MASTER);
+        master.setVillagerData(master.getVillagerData().withProfession(profession).withLevel(level));
+        boolean found = master.getOffers().stream().anyMatch(offer ->
+                BuiltInRegistries.ITEM.getKey(offer.getResult().getItem()).toString().equals(scroll)
+                        && BuiltInRegistries.ITEM.getKey(offer.getCostA().getItem()).toString().equals(price)
+                        && offer.getCostA().getCount() == count);
+        context.assertTrue(found, level + " 级拳师没有用 " + count + " 个 " + price + " 卖 " + scroll + "："
+                + master.getOffers().stream().map(offer -> offer.getCostA() + "→" + offer.getResult()).toList());
+        // 开始交易抱拳招呼，成交卷子时递卷（12-04 动作表）：写给 PA-Mobs 的手势标签，同一刻就在。
+        var customer = context.makeMockServerPlayerInLevel();
+        master.setTradingPlayer(customer);
+        context.assertTrue(master.entityTags().contains(GESTURE + "fist_master_greet"), "开始交易拳师没抱拳招呼");
+        var offer = master.getOffers().stream().filter(candidate ->
+                BuiltInRegistries.ITEM.getKey(candidate.getResult().getItem()).toString().equals(scroll)).findFirst()
+                .orElseThrow();
+        master.notifyTrade(offer);
+        String handed = level == 1 ? "fist_master_hand_outer" : "fist_master_pass_inner";
+        context.assertTrue(master.entityTags().contains(GESTURE + handed), "成交 " + scroll + " 没有递卷的手势");
+        master.setTradingPlayer(null);
+        context.getLevel().getServer().getPlayerList().remove(customer);
+        master.discard();
     }
 
     private static String whereabouts(GameTestHelper context, Villager villager) {

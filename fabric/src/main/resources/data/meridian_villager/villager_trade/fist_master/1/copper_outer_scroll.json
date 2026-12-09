@@ -1,0 +1,12 @@
+{
+  "gives": {
+    "id": "meridian_villager:outer_scroll"
+  },
+  "max_uses": 3.0,
+  "reputation_discount": 0.05,
+  "wants": {
+    "id": "meridian_currency:copper_cash",
+    "count": 60.0
+  },
+  "xp": 5.0
+}

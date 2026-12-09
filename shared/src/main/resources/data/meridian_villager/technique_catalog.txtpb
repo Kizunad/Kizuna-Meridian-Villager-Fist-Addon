@@ -1,6 +1,8 @@
 # 袖手拳功法目录，schema_version 同时标识清单格式。
 # 上卷外家：崩拳、撩天、背摔三式打人，打木桩练两臂耐力。
 # 中卷内家：寸劲、缠腕（十字手做好再放进来）；有卷轴物品但不掉落，生存里只在武馆学。下卷等各自的式做好再加卷。
+# 来路（用户 12-04 勾定，走查 4M）：拳师新手时就卖上卷（收铜钱），手艺到熟手才传中卷；村民不再掉上卷，
+# 不靠杀村民拿卷。剧情里路上拦路的散兵也会这一卷，打倒了掉一卷（Story）。
 schema_version: 1
 namespace: "meridian_villager"
 binding_template_groups: "human:humanoid"
@@ -23,7 +25,6 @@ volumes {
   techniques { id: "meridian_villager:golem_lift" version: 1 }
   techniques { id: "meridian_villager:shoulder_throw" version: 1 }
   techniques { id: "meridian_villager:dummy_drill" version: 1 }
-  scroll_drops { entity_type: "minecraft:villager" chance: 0.25 }
 }
 
 volumes {
@@ -33,7 +34,7 @@ volumes {
   techniques { id: "meridian_villager:inch_power" version: 1 }
   techniques { id: "meridian_villager:wrist_lock" version: 1 }
   prerequisite_volume_ids: "meridian_villager:outer"
-  # 中卷只在武馆传（用户 10-31）：卷轴物品只为创造模式方便拿（用户 11-18），不写 scroll_drops，生存里没有来路。
+  # 中卷只在武馆传（用户 10-31）：不写 scroll_drops；生存里拳师手艺到熟手（三级）才在交易里传这一卷（12-04）。
 }
 
 definitions {

@@ -179,6 +179,27 @@ public final class VillagerFistResourcesTest {
         return values;
     }
 
+    @Test
+    public void fistMasterSellsTheOuterAtNoviceAndPassesTheInnerAtJourneyman() throws IOException {
+        // 走查 4M（12-04）：上卷在拳师新手那一级就买得到，收铜钱（新人开局只有铜钱）；中卷熟手（三级）才传，收碎银。
+        // 每一级的抽样数等于那一级的条目数，卷轴这一条一定在。
+        assertTrade(1, "copper_outer_scroll", PREFIX + "outer_scroll", "meridian_currency:copper_cash", 60);
+        assertTrade(3, "silver_inner_scroll", PREFIX + "inner_scroll", "meridian_currency:silver_fragment", 3);
+    }
+
+    private static void assertTrade(int level, String name, String gives, String wants, int count) throws IOException {
+        String id = PREFIX + "fist_master/" + level + "/" + name;
+        JsonObject tag = json(DATA + "tags/villager_trade/fist_master/level_" + level + ".json");
+        List<String> values = tag.getAsJsonArray("values").asList().stream().map(JsonElement::getAsString).toList();
+        assertTrue(id + " 不在第 " + level + " 级", values.contains(id));
+        JsonObject set = json(DATA + "trade_set/fist_master/level_" + level + ".json");
+        assertEquals("第 " + level + " 级要全摆出来", values.size(), set.get("amount").getAsDouble(), 0);
+        JsonObject trade = json(DATA + "villager_trade/fist_master/" + level + "/" + name + ".json");
+        assertEquals(gives, trade.getAsJsonObject("gives").get("id").getAsString());
+        assertEquals(wants, trade.getAsJsonObject("wants").get("id").getAsString());
+        assertEquals(count, trade.getAsJsonObject("wants").get("count").getAsInt());
+    }
+
     private static JsonObject language(String language) throws IOException {
         // 语言包路径固定在本仓 assets 下。
         return json(ASSETS + "lang/" + language + ".json");
