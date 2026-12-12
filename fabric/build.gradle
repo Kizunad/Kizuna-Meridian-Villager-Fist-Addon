@@ -30,6 +30,8 @@ dependencies {
 test {
     useJUnit()
     workingDir layout.buildDirectory.dir('test-runtime')
+    // ClipCoverageTest 扫本仓源码里叫 PA-Mobs 播的动作名，工作目录在 build 下，源码位置传进去。
+    systemProperty 'villagerfist.sources', file('src/main/java').absolutePath
     doFirst { workingDir.mkdirs() }
 }
 
