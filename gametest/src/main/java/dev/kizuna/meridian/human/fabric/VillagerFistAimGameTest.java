@@ -28,7 +28,7 @@ public final class VillagerFistAimGameTest {
     private static final Strike UPPERCUT = new Strike("golem_lift", UPPERCUT_STRIKE_TICKS, "head_neck",
             Set.of("head", "neck"));
     private static final Strike CRUSHING = new Strike("crushing_fist", CRUSHING_STRIKE_TICKS, "torso",
-            Set.of("neck", "chest", "abdomen", "pelvis"));
+            Set.of("chest", "abdomen", "pelvis"));
 
     private record Strike(String id, int strikeTicks, String aim, Set<String> parts) { }
 
