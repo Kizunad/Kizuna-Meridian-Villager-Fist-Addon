@@ -22,7 +22,7 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
-/** 目录里的声音都借原版事件，本仓不带 sounds.json；引导原版注册表逐个查它们真的存在。 */
+/** 目录里的声音要么是原版事件（查原版注册表），要么是本仓 sounds.json 里登记的事件。 */
 public final class VanillaSoundsTest {
     private static final String CATALOG = "data/meridian_villager/technique_catalog.txtpb";
 
@@ -34,14 +34,28 @@ public final class VanillaSoundsTest {
     }
 
     @Test
-    public void everyCatalogSoundIsAVanillaEvent() throws IOException {
-        // 声音 ID 都在 minecraft 命名空间，并且已在原版注册表里。
+    public void everyCatalogSoundResolves() throws IOException {
+        // 原版 ID 必须在注册表里；本仓命名空间的 ID 必须在 sounds.json 里有同名事件。
         Set<String> sounds = soundIds(catalog());
         assertFalse(sounds.isEmpty());
+        String own = assets();
         for (String sound : sounds) {
             Identifier id = Identifier.parse(sound);
-            assertEquals(sound, Identifier.DEFAULT_NAMESPACE, id.getNamespace());
-            assertTrue(sound, BuiltInRegistries.SOUND_EVENT.containsKey(id));
+            if (id.getNamespace().equals(Identifier.DEFAULT_NAMESPACE)) {
+                assertTrue(sound, BuiltInRegistries.SOUND_EVENT.containsKey(id));
+            } else {
+                assertEquals(sound, VillagerFistFabric.MOD_ID, id.getNamespace());
+                assertTrue(sound, own.contains("\"" + id.getPath() + "\""));
+            }
+        }
+    }
+
+    private static String assets() throws IOException {
+        // 客户端声音清单和测试一起在类路径上。
+        String path = "assets/" + VillagerFistFabric.MOD_ID + "/sounds.json";
+        try (InputStream stream = VanillaSoundsTest.class.getClassLoader().getResourceAsStream(path)) {
+            assertNotNull(path, stream);
+            return new String(stream.readAllBytes(), StandardCharsets.UTF_8);
         }
     }
 

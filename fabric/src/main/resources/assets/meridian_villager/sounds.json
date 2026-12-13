@@ -1,0 +1,32 @@
+{
+  "technique.crushing_fist": {
+    "subtitle": "subtitles.meridian_technique.pool.fist",
+    "sounds": [
+      "meridian_technique:pool/fist/swing_a"
+    ]
+  },
+  "technique.golem_lift": {
+    "subtitle": "subtitles.meridian_technique.pool.fist",
+    "sounds": [
+      "meridian_technique:pool/fist/swing_b"
+    ]
+  },
+  "technique.shoulder_throw": {
+    "subtitle": "subtitles.meridian_technique.pool.palm",
+    "sounds": [
+      "meridian_technique:pool/palm/hit_a"
+    ]
+  },
+  "technique.wrist_lock": {
+    "subtitle": "subtitles.meridian_technique.pool.palm",
+    "sounds": [
+      "meridian_technique:pool/palm/hit_b"
+    ]
+  },
+  "technique.dummy_drill": {
+    "subtitle": "subtitles.meridian_technique.pool.fist",
+    "sounds": [
+      "meridian_technique:pool/fist/hit_c"
+    ]
+  }
+}

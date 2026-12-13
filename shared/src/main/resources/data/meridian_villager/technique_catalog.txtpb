@@ -97,7 +97,7 @@ definitions {
   effects {
     at_millis: 1000
     sound {
-      sound_id: "minecraft:entity.player.attack.strong" anchor: TARGET
+      sound_id: "meridian_villager:technique.crushing_fist" anchor: TARGET
       volume { value: 1 unit: RATIO } pitch { value: 0.9 unit: RATIO } pitch_jitter { value: 0.05 unit: RATIO }
     }
   }
@@ -175,7 +175,7 @@ definitions {
   effects {
     at_millis: 1900
     sound {
-      sound_id: "minecraft:entity.player.attack.strong" anchor: TARGET
+      sound_id: "meridian_villager:technique.golem_lift" anchor: TARGET
       volume { value: 1 unit: RATIO } pitch { value: 0.8 unit: RATIO } pitch_jitter { value: 0.05 unit: RATIO }
     }
   }
@@ -254,6 +254,13 @@ definitions {
     }
   }
   # 2.20 抛：0.40 s 过头，最高比头顶高 0.5 格；2.60 落在身后 2 格，打躯干 ×2.0，倒地 1.5 s，起来后 3 s 不再被摔倒。
+  effects {
+    at_millis: 2200
+    sound {
+      sound_id: "meridian_villager:technique.shoulder_throw" anchor: CASTER
+      volume { value: 0.7 unit: RATIO } pitch { value: 1 unit: RATIO } pitch_jitter { value: 0.05 unit: RATIO }
+    }
+  }
   effects {
     at_millis: 2200
     throw {
@@ -428,7 +435,7 @@ definitions {
   effects {
     at_millis: 1400
     sound {
-      sound_id: "minecraft:entity.player.attack.weak" anchor: TARGET
+      sound_id: "meridian_villager:technique.wrist_lock" anchor: TARGET
       volume { value: 1 unit: RATIO } pitch { value: 0.8 unit: RATIO } pitch_jitter { value: 0.05 unit: RATIO }
     }
   }
@@ -457,7 +464,7 @@ definitions {
   effects {
     at_millis: 2100
     sound {
-      sound_id: "minecraft:entity.player.attack.strong" anchor: TARGET
+      sound_id: "meridian_villager:technique.wrist_lock" anchor: TARGET
       volume { value: 1 unit: RATIO } pitch { value: 0.8 unit: RATIO } pitch_jitter { value: 0.05 unit: RATIO }
     }
   }
@@ -489,6 +496,13 @@ definitions {
   effects {
     at_millis: 0
     presentation { id: "meridian_villager:villager_dummy_drill" duration: UNTIL_RECOVERY_END start_millis: 0 }
+  }
+  effects {
+    at_millis: 1000
+    sound {
+      sound_id: "meridian_villager:technique.dummy_drill" anchor: CASTER
+      volume { value: 0.7 unit: RATIO } pitch { value: 1 unit: RATIO } pitch_jitter { value: 0.05 unit: RATIO }
+    }
   }
   effects {
     at_millis: 1000
