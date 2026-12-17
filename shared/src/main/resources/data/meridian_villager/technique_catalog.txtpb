@@ -58,6 +58,12 @@ definitions {
   minimum_realm: WANDERING_QI
   slots { id: "arm_muscles" module: TISSUE tags: "human:arm_muscle" minimum_count: 6 maximum_count: 6 }
   slots { id: "leg_muscles" module: TISSUE tags: "human:leg_muscle" minimum_count: 6 maximum_count: 6 }
+  body_scaling {
+    slot_ids: "arm_muscles"
+    ability: STRENGTH
+    minimum { value: 0.8 unit: RATIO }
+    maximum { value: 1.3 unit: RATIO }
+  }
   cost {
     work {
       slot_id: "arm_muscles" force { value: 0 unit: NEWTON }
@@ -87,11 +93,16 @@ definitions {
       cast_target_limit: 1
       arm: REAR_ARM
       damage_type_id: "meridian_villager:fist_rear_torso"
-      knockback_kind: PUSH
-      knockback { value: 0.6 unit: RATIO }
+      knockback_kind: NONE
+      knockback { value: 0 unit: RATIO }
       knockback_when_blocked: true
       last_strike: true
       dedup_group: "crushing_fist"
+      shove { kind: SHOVE_PUSH distance { value: 3 unit: METER } }
+      exploit {
+        any { state: EXPLOIT_WINDED }
+        shove { kind: SHOVE_PUSH distance { value: 6 unit: METER } }
+      }
     }
   }
   effects {
@@ -136,6 +147,12 @@ definitions {
   minimum_realm: WANDERING_QI
   slots { id: "arm_muscles" module: TISSUE tags: "human:arm_muscle" minimum_count: 6 maximum_count: 6 }
   slots { id: "leg_muscles" module: TISSUE tags: "human:leg_muscle" minimum_count: 6 maximum_count: 6 }
+  body_scaling {
+    slot_ids: "arm_muscles"
+    ability: BURST
+    minimum { value: 0.8 unit: RATIO }
+    maximum { value: 1.3 unit: RATIO }
+  }
   cost {
     work {
       slot_id: "arm_muscles" force { value: 0 unit: NEWTON }
@@ -170,6 +187,7 @@ definitions {
       knockback_when_blocked: true
       last_strike: true
       dedup_group: "golem_lift"
+      timing { kind: INTERCEPT stagger_millis: 600 }
     }
   }
   effects {
@@ -308,6 +326,12 @@ definitions {
   }
   slots { id: "arm_muscles" module: TISSUE tags: "human:arm_muscle" minimum_count: 6 maximum_count: 6 }
   slots { id: "leg_muscles" module: TISSUE tags: "human:leg_muscle" minimum_count: 6 maximum_count: 6 }
+  body_scaling {
+    slot_ids: "arm_muscles"
+    ability: BURST
+    minimum { value: 0.8 unit: RATIO }
+    maximum { value: 1.3 unit: RATIO }
+  }
   cost {
     work {
       slot_id: "arm_muscles" force { value: 0 unit: NEWTON }
@@ -346,6 +370,7 @@ definitions {
         organ_share { value: 0.6 unit: RATIO }
         armor_multiplier { value: 0.5 unit: RATIO }
       }
+      timing { kind: PUNISH punish_multiplier { value: 1.5 unit: RATIO } stagger_millis: 400 }
     }
   }
   effects {

@@ -99,7 +99,7 @@ public final class VillagerFistCatalogTest {
 
     private static final Map<String, Strike> STRIKES = Map.of(
             CRUSHING_FIST, new Strike(1_000, 2_000, 1_000, 1_000, ArmSelection.REAR_ARM,
-                    "meridian_villager:fist_rear_torso", 1.4, LegKnockbackKind.PUSH),
+                    "meridian_villager:fist_rear_torso", 1.4, LegKnockbackKind.NONE),
             GOLEM_LIFT, new Strike(1_900, 3_100, 4_000, 1_900, ArmSelection.BOTH_ARMS,
                     "meridian_villager:fist_uppercut", 1.5, LegKnockbackKind.LIFT));
 
