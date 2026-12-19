@@ -19,6 +19,7 @@ books {
 
 volumes {
   id: "meridian_villager:outer"
+  draw_pool: true
   book_id: "meridian_villager:sleeve_fist"
   display_name: "袖手拳·上卷·外家"
   techniques { id: "meridian_villager:crushing_fist" version: 1 }
@@ -29,6 +30,7 @@ volumes {
 
 volumes {
   id: "meridian_villager:inner"
+  draw_pool: true
   book_id: "meridian_villager:sleeve_fist"
   display_name: "袖手拳·中卷·内家"
   techniques { id: "meridian_villager:inch_power" version: 1 }
