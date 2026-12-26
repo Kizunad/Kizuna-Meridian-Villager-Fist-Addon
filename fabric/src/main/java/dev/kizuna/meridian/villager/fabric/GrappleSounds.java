@@ -1,6 +1,6 @@
 package dev.kizuna.meridian.villager.fabric;
 
-import net.minecraft.sounds.SoundEvents;
+import dev.kizuna.meridian.sounds.MeridianSounds;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
 
@@ -14,8 +14,8 @@ final class GrappleSounds {
     }
 
     static void landing(LivingEntity target) {
-        // 在落地的人身上播原版的重摔声。
+        // 在落地的人身上播身子倒地声。
         target.level().playSound(null, target.getX(), target.getY(), target.getZ(),
-                SoundEvents.PLAYER_BIG_FALL, SoundSource.PLAYERS, VOLUME, PITCH);
+                MeridianSounds.get("body.fall"), SoundSource.PLAYERS, VOLUME, PITCH);
     }
 }

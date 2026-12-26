@@ -31,6 +31,8 @@ public final class VillagerFistDrillGameTest {
     private static final Identifier WOODEN_DUMMY = Identifier.parse("meridian_villager:wooden_dummy");
     private static final Identifier TRAINING_DUMMY = Identifier.parse("meridian_humanoid_dummy:dummy");
     private static final Identifier WOOD_HIT = Identifier.parse("minecraft:block.wood.hit");
+    /** 实体桩（盔甲架、玩家模型、训练假人）没有方块受击声，响音效库的木桩声。 */
+    private static final Identifier POST_HIT = Identifier.parse("meridian_sounds:hit.dummy.wood");
     private static final Identifier GRASS_HIT = Identifier.parse("minecraft:block.grass.hit");
     /** 玩家正前方一格的桩位。 */
     private static final BlockPos POST = new BlockPos(CENTER, HEIGHT, CENTER + 1);
@@ -96,14 +98,14 @@ public final class VillagerFistDrillGameTest {
     @GameTest(maxTicks = TIMEOUT_TICKS)
     public void drillAcceptsAnArmorStand(GameTestHelper context) {
         // 实体桩：盔甲架。负对照让处理器不认实体桩时，这一条要挂。
-        drillsAt(context, helper -> helper.spawn(EntityTypes.ARMOR_STAND, POST), ENTITY_AIM_HEIGHT, WOOD_HIT,
+        drillsAt(context, helper -> helper.spawn(EntityTypes.ARMOR_STAND, POST), ENTITY_AIM_HEIGHT, POST_HIT,
                 "盔甲架");
     }
 
     @GameTest(maxTicks = TIMEOUT_TICKS)
     public void drillAcceptsAMannequin(GameTestHelper context) {
         // 实体桩：原版玩家模型。
-        drillsAt(context, helper -> helper.spawn(EntityTypes.MANNEQUIN, POST), ENTITY_AIM_HEIGHT, WOOD_HIT,
+        drillsAt(context, helper -> helper.spawn(EntityTypes.MANNEQUIN, POST), ENTITY_AIM_HEIGHT, POST_HIT,
                 "玩家模型");
     }
 
@@ -111,7 +113,7 @@ public final class VillagerFistDrillGameTest {
     public void drillAcceptsATrainingDummy(GameTestHelper context) {
         // 实体桩：训练假人，按 ID 从注册表取，测试不编译依赖假人仓。
         EntityType<?> dummy = BuiltInRegistries.ENTITY_TYPE.getValue(TRAINING_DUMMY);
-        drillsAt(context, helper -> helper.spawn(dummy, POST), ENTITY_AIM_HEIGHT, WOOD_HIT, "训练假人");
+        drillsAt(context, helper -> helper.spawn(dummy, POST), ENTITY_AIM_HEIGHT, POST_HIT, "训练假人");
     }
 
     @GameTest(maxTicks = TIMEOUT_TICKS)
@@ -134,7 +136,7 @@ public final class VillagerFistDrillGameTest {
         // 盔甲架偏在右前方半格（偏离正前方约 27°），准星没对着它，也算在面前。
         Vec3 stand = Vec3.atBottomCenterOf(POST).add(ASIDE, 0, 0);
         drillsFacing(context, helper -> helper.spawn(EntityTypes.ARMOR_STAND, stand), stand.add(0, ENTITY_AIM_HEIGHT, 0),
-                WOOD_HIT, "平视偏在一旁的盔甲架", fixture -> { });
+                POST_HIT, "平视偏在一旁的盔甲架", fixture -> { });
     }
 
     @GameTest(maxTicks = TIMEOUT_TICKS)

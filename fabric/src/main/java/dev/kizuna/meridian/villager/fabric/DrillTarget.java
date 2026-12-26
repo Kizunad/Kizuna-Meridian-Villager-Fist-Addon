@@ -1,10 +1,10 @@
 package dev.kizuna.meridian.villager.fabric;
 
+import dev.kizuna.meridian.sounds.MeridianSounds;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.Entity;
@@ -63,7 +63,8 @@ sealed interface DrillTarget permits DrillTarget.BlockPost, DrillTarget.EntityPo
         @Override
         public void playHit() {
             // 盔甲架、玩家模型、训练假人都按木头受击播。
-            entity.level().playSound(null, entity.getX(), entity.getY(), entity.getZ(), SoundEvents.WOOD_HIT,
+            entity.level().playSound(null, entity.getX(), entity.getY(), entity.getZ(),
+                    MeridianSounds.get("hit.dummy.wood"),
                     SoundSource.NEUTRAL, HIT_VOLUME, ENTITY_HIT_PITCH);
         }
 

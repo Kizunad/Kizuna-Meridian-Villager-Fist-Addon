@@ -13,6 +13,8 @@ dependencies {
     minecraft libs.minecraft
     implementation libs.fabric.loader
     implementation libs.fabric.api
+    compileOnly('dev.kizuna.meridian.sounds:kizuna-meridian-sounds') { transitive = false }
+    testImplementation('dev.kizuna.meridian.sounds:kizuna-meridian-sounds') { transitive = false }
     // 调试指令挂在 Framework 的 /meridian 注册点下。
     implementation 'dev.kizuna.meridian:fabric'
     implementation 'dev.kizuna.meridian.technique:fabric'

@@ -1,5 +1,6 @@
 package dev.kizuna.meridian.villager.fabric;
 
+import dev.kizuna.meridian.sounds.MeridianSounds;
 import dev.kizuna.meridian.technique.protocol.pb.TechniqueMessages.TechniqueCatalog;
 import dev.kizuna.meridian.technique.protocol.pb.TechniqueMessages.TechniqueEffect;
 import dev.kizuna.meridian.technique.server.TechniqueCatalogManifest;
@@ -22,7 +23,7 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
-/** 目录里的声音要么是原版事件（查原版注册表），要么是本仓 sounds.json 里登记的事件。 */
+/** 目录里的声音要么是原版事件（查原版注册表），要么是本仓 sounds.json 里登记的事件，要么是通用音效库的事件。 */
 public final class VanillaSoundsTest {
     private static final String CATALOG = "data/meridian_villager/technique_catalog.txtpb";
 
@@ -43,6 +44,8 @@ public final class VanillaSoundsTest {
             Identifier id = Identifier.parse(sound);
             if (id.getNamespace().equals(Identifier.DEFAULT_NAMESPACE)) {
                 assertTrue(sound, BuiltInRegistries.SOUND_EVENT.containsKey(id));
+            } else if (id.getNamespace().equals(MeridianSounds.MOD_ID)) {
+                assertTrue(sound, MeridianSounds.names().contains(id.getPath()));
             } else {
                 assertEquals(sound, VillagerFistFabric.MOD_ID, id.getNamespace());
                 assertTrue(sound, own.contains("\"" + id.getPath() + "\""));

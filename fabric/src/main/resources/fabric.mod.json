@@ -40,6 +40,7 @@
     "kizuna_players_animation_mobs": "*",
     "meridian_humanoid_dummy": "*",
     "meridian_humanoid_host": "*",
-    "meridian_currency": "*"
+    "meridian_currency": "*",
+    "meridian_sounds": "*"
   }
 }

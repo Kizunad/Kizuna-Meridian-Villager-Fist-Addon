@@ -202,7 +202,7 @@ definitions {
   effects {
     at_millis: 1900
     sound {
-      sound_id: "minecraft:entity.iron_golem.attack" anchor: TARGET
+      sound_id: "meridian_sounds:form.villager.golem_lift" anchor: TARGET
       volume { value: 1 unit: RATIO } pitch { value: 1 unit: RATIO } pitch_jitter { value: 0.05 unit: RATIO }
     }
   }
@@ -378,8 +378,8 @@ definitions {
   effects {
     at_millis: 1450
     sound {
-      sound_id: "minecraft:entity.player.attack.crit" anchor: TARGET
-      volume { value: 1 unit: RATIO } pitch { value: 0.7 unit: RATIO } pitch_jitter { value: 0.05 unit: RATIO }
+      sound_id: "meridian_sounds:form.villager.inch_power" anchor: TARGET
+      volume { value: 1 unit: RATIO } pitch { value: 1 unit: RATIO } pitch_jitter { value: 0.05 unit: RATIO }
     }
   }
   presentation {

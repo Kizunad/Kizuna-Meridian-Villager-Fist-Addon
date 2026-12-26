@@ -1,9 +1,9 @@
 package dev.kizuna.meridian.villager.fabric;
 
+import dev.kizuna.meridian.sounds.MeridianSounds;
 import dev.kizuna.playeranimation.mobs.MobAnimationServer;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.ai.behavior.WorkAtPoi;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
@@ -39,7 +39,7 @@ public final class FistMasterDrill extends WorkAtPoi {
         villager.getBrain().getMemory(MemoryModuleType.JOB_SITE)
                 .filter(site -> site.dimension() == level.dimension())
                 .map(GlobalPos::pos)
-                .ifPresent(pos -> level.playSound(null, pos, SoundEvents.WOOD_HIT, SoundSource.NEUTRAL,
+                .ifPresent(pos -> level.playSound(null, pos, MeridianSounds.get("hit.dummy.wood"), SoundSource.NEUTRAL,
                         HIT_VOLUME, HIT_PITCH));
     }
 
