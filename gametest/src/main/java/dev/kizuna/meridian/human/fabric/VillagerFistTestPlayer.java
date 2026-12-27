@@ -20,6 +20,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
@@ -143,11 +144,24 @@ final class VillagerFistTestPlayer implements AutoCloseable {
         return player.level().getServer().overworld().getGameTime();
     }
 
-    List<AnatomyState.Tissue> armMuscles() {
-        // 按 Human 正式标签读六块手臂肌肉的当前状态。
+    Map<String, Double> armLoadMultipliers() {
+        // 这个人眼下的年龄，每块手臂肌肉的训练负荷乘几倍（年少期多记）。
+        BodySnapshot snapshot = settled();
+        return snapshot.structure().tissues().stream()
+                .filter(tissue -> tissue.tags().stream().anyMatch(tag -> tag.value().equals(ARM_MUSCLE)))
+                .collect(Collectors.toMap(tissue -> tissue.id().toString(),
+                        tissue -> tissue.training().ageLoadMultiplier(snapshot.vitality().ageSeconds())));
+    }
+
+    private BodySnapshot settled() {
         HumanPlayerBody body = HumanTechniqueHost.state().find(player.getUUID());
         body.settle(HumanTechniqueHost.nowMillis());
-        BodySnapshot snapshot = body.snapshot();
+        return body.snapshot();
+    }
+
+    List<AnatomyState.Tissue> armMuscles() {
+        // 按 Human 正式标签读六块手臂肌肉的当前状态。
+        BodySnapshot snapshot = settled();
         var armIds = snapshot.structure().tissues().stream()
                 .filter(tissue -> tissue.tags().stream().anyMatch(tag -> tag.value().equals(ARM_MUSCLE)))
                 .map(tissue -> tissue.id())

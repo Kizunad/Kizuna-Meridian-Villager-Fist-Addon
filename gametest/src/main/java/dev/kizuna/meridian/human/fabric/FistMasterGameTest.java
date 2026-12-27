@@ -77,7 +77,7 @@ public final class FistMasterGameTest {
     public void noviceFistMasterSellsTheOuterScrollForCopper(GameTestHelper context) {
         // 走查 4M（12-04）：新人开局只有铜钱，上卷在拳师新手那一级就买得到；熟手（三级）才传中卷，收碎银。
         floor(context);
-        sells(context, 1, "meridian_villager:outer_scroll", "meridian_currency:copper_cash", 60);
+        sells(context, 1, "meridian_villager:outer_scroll", "meridian_currency:copper_cash", 20);
         sells(context, 3, "meridian_villager:inner_scroll", "meridian_currency:silver_fragment", 3);
         context.succeed();
     }

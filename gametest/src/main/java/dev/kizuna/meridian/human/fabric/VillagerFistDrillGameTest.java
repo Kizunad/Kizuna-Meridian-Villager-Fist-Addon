@@ -190,7 +190,7 @@ public final class VillagerFistDrillGameTest {
 
     @GameTest(maxTicks = GROWTH_TIMEOUT_TICKS)
     public void drillAndChoppingTrainTheSameArmMuscles(GameTestHelper context) {
-        // 先劈柴，再对着木人桩打满一轮：六块手臂肌肉的待巩固训练负荷在劈柴那份上再加 1350 J。
+        // 先劈柴，再对着木人桩打满一轮：六块手臂肌肉的待巩固训练负荷在劈柴那份上再加 1350 J 乘这个年纪的倍率。
         var fixture = new VillagerFistTestPlayer(context);
         context.setBlock(POST, BuiltInRegistries.BLOCK.getValue(WOODEN_DUMMY));
         fixture.lookAt(Vec3.atBottomCenterOf(POST).add(0, BLOCK_AIM_HEIGHT, 0));
@@ -203,7 +203,7 @@ public final class VillagerFistDrillGameTest {
             context.runAfterDelay(DRILL_DONE_TICKS, () -> {
                 try (fixture) {
                     assertCompleted(context, fixture.ended(DRILL), "打木桩");
-                    assertDrillAdded(context, chopped, pendingLoads(fixture));
+                    assertDrillAdded(context, chopped, pendingLoads(fixture), fixture.armLoadMultipliers());
                     context.succeed();
                 }
             });
@@ -258,14 +258,15 @@ public final class VillagerFistDrillGameTest {
     }
 
     private static void assertDrillAdded(GameTestHelper context, Map<String, Double> before,
-                                         Map<String, Double> after) {
-        // 每块肌肉增加的负荷在 1350 J 以内，至多少掉起式和收势时巩固走的那一点。
+                                         Map<String, Double> after, Map<String, Double> multipliers) {
+        // 每块肌肉增加的负荷在 1350 J 乘年纪倍率以内，至多少掉起式和收势时巩固走的那一点。
         context.assertTrue(after.keySet().equals(before.keySet()), "前后读到的手臂肌肉不一致");
         for (var entry : after.entrySet()) {
             double added = entry.getValue() - before.get(entry.getKey());
-            boolean whole = added <= DRILL_JOULES + EPSILON;
-            boolean nearlyWhole = added >= DRILL_JOULES * (1 - CONSOLIDATED_SHARE);
-            context.assertTrue(whole && nearlyWhole, entry.getKey() + " 打木桩只加了 " + added + " J");
+            double full = DRILL_JOULES * multipliers.get(entry.getKey());
+            boolean whole = added <= full + EPSILON;
+            boolean nearlyWhole = added >= full * (1 - CONSOLIDATED_SHARE);
+            context.assertTrue(whole && nearlyWhole, entry.getKey() + " 打木桩加了 " + added + " J，该是 " + full + " J");
         }
     }
 

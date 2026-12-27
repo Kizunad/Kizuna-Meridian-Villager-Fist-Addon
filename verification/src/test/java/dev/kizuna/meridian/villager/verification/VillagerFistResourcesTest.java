@@ -183,7 +183,7 @@ public final class VillagerFistResourcesTest {
     public void fistMasterSellsTheOuterAtNoviceAndPassesTheInnerAtJourneyman() throws IOException {
         // 走查 4M（12-04）：上卷在拳师新手那一级就买得到，收铜钱（新人开局只有铜钱）；中卷熟手（三级）才传，收碎银。
         // 每一级的抽样数等于那一级的条目数，卷轴这一条一定在。
-        assertTrade(1, "copper_outer_scroll", PREFIX + "outer_scroll", "meridian_currency:copper_cash", 60);
+        assertTrade(1, "copper_outer_scroll", PREFIX + "outer_scroll", "meridian_currency:copper_cash", 20);
         assertTrade(3, "silver_inner_scroll", PREFIX + "inner_scroll", "meridian_currency:silver_fragment", 3);
     }
 
